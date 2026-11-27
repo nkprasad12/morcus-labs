@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Instructions and interactive inspector for the text-free PHI CD-ROM metadata audit used to validate Morcus corpus parity."
+    />
+    <title>PHI CD Metadata Audit — Morcus Labs</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #18181b;
+        --muted: #52525b;
+        --card: #f4f4f5;
+        --border: #d4d4d8;
+        --accent: #2563eb;
+        --accent-fg: #ffffff;
+        --badge-bg: #e4e4e7;
+        --code-bg: #f1f5f9;
+        --ok: #15803d;
+        --ok-bg: #dcfce7;
+        --warn: #b45309;
+        --warn-bg: #fef3c7;
+        --err: #dc2626;
+        --err-bg: #fee2e2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f172a;
+          --fg: #f1f5f9;
+          --muted: #94a3b8;
+          --card: #1e293b;
+          --border: #334155;
+          --accent: #60a5fa;
+          --accent-fg: #0f172a;
+          --badge-bg: #334155;
+          --code-bg: #0b1220;
+          --ok: #4ade80;
+          --ok-bg: #14532d;
+          --warn: #fbbf24;
+          --warn-bg: #451a03;
+          --err: #f87171;
+          --err-bg: #450a0a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 900px;
+        padding: 20px 16px 56px;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.55;
+      }
+      a {
+        color: var(--accent);
+      }
+      h1 {
+        margin: 8px 0 4px;
+        font-size: 1.6rem;
+      }
+      h2 {
+        margin: 28px 0 10px;
+        font-size: 1.05rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      h3 {
+        margin: 16px 0 6px;
+        font-size: 1rem;
+      }
+      .subtitle {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .callout {
+        border-left: 4px solid var(--ok);
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin: 14px 0;
+        font-size: 0.92rem;
+      }
+      .callout strong {
+        color: var(--ok);
+      }
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+        align-items: center;
+      }
+      .btn,
+      button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        font-size: 0.88rem;
+        font-weight: 500;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--fg);
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+      }
+      button:hover,
+      .btn:hover {
+        filter: brightness(0.96);
+      }
+      .code-block {
+        position: relative;
+        margin: 8px 0 14px;
+      }
+      pre {
+        margin: 0;
+        padding: 12px 68px 12px 14px;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        padding: 4px 9px;
+        font-size: 0.78rem;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.88em;
+        background: var(--badge-bg);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        font-size: inherit;
+      }
+      ol.steps {
+        margin: 0;
+        padding-left: 20px;
+      }
+      ol.steps > li {
+        margin-bottom: 14px;
+      }
+      ul.compact {
+        margin: 6px 0;
+        padding-left: 20px;
+        font-size: 0.92rem;
+      }
+      ul.compact li {
+        margin-bottom: 5px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: var(--badge-bg);
+        color: var(--fg);
+      }
+      .pill-ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .pill-warn {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .pill-err {
+        background: var(--err-bg);
+        color: var(--err);
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 10px;
+        margin: 12px 0;
+      }
+      .kpi {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      .kpi-label {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      .kpi-val {
+        font-size: 1.25rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+        align-items: center;
+      }
+      .toolbar input[type="search"],
+      .toolbar select {
+        padding: 7px 10px;
+        font-size: 0.9rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .toolbar input[type="search"] {
+        flex: 1 1 220px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      th,
+      td {
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: var(--card);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.82rem;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      details summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+      .flag {
+        display: inline-block;
+        font-size: 0.72rem;
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--warn-bg);
+        color: var(--warn);
+        margin: 1px 2px 1px 0;
+        white-space: nowrap;
+      }
+      .flag-info {
+        background: var(--badge-bg);
+        color: var(--fg);
+      }
+      input[type="file"] {
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav><a href="../../">&larr; Morcus Labs</a></nav>
+    <h1>PHI CD Metadata Audit</h1>
+    <p class="subtitle">
+      Text-free structural &amp; quantitative metadata extractor for validating a local
+      PHI 5.x CD-ROM against Morcus&rsquo;s corpus parity plan.
+    </p>
+
+    <div class="callout">
+      <strong>Zero body text emitted:</strong>
+      <code>scripts/phi_metadata_audit.py</code> outputs only filenames, byte sizes,
+      <code>AUTHTAB.DIR</code> entries, <code>.IDT</code> work titles &amp; citation-level
+      labels, per-work word/line/character counts, citation-tuple shapes, and Beta Code
+      escape frequencies. No ancient text is ever written to the JSON report.
+    </div>
+
+    <section class="panel">
+      <div class="btn-row" style="margin-top: 0">
+        <a
+          class="btn btn-primary"
+          href="../../scripts/phi_metadata_audit.py"
+          download="phi_metadata_audit.py"
+          >Download phi_metadata_audit.py</a
+        >
+        <a class="btn" href="../../scripts/phi_metadata_audit.py">View script source</a>
+        <a class="btn" href="https://github.com/nkprasad12/pybycus">nkprasad12/pybycus</a>
+      </div>
+    </section>
+
+    <h2>Run Instructions (Personal Machine)</h2>
+    <section class="panel">
+      <ol class="steps">
+        <li>
+          <strong>Clone or pull both repos</strong> (<code>morcus-labs</code> and
+          <code>pybycus</code>):
+          <div class="code-block">
+            <pre><code id="cmd-clone">git clone https://github.com/nkprasad12/pybycus.git
+git clone https://github.com/nkprasad12/morcus-labs.git
+cd morcus-labs</code></pre>
+            <button type="button" class="copy-btn" data-copy="cmd-clone">Copy</button>
+          </div>
+          <span class="muted" style="font-size: 0.86rem">
+            Already cloned? Just run <code>git pull</code> in both directories.
+          </span>
+        </li>
+
+        <li>
+          <strong>Run the audit against your local PHI CD directory</strong> (replace
+          <code>/path/to/PHI5</code> with the folder containing <code>AUTHTAB.DIR</code>,
+          <code>LAT*.IDT</code>, and <code>LAT*.TXT</code>):
+          <div class="code-block">
+            <pre><code id="cmd-run">PYTHONPATH=../pybycus python3 scripts/phi_metadata_audit.py \
+  --phi-dir /path/to/PHI5 \
+  --output data/phi-cd-metadata.json</code></pre>
+            <button type="button" class="copy-btn" data-copy="cmd-run">Copy</button>
+          </div>
+          <span class="muted" style="font-size: 0.86rem">
+            Optional: add <code>--include-bib</code> to also include bibliographic edition
+            citations from <code>LAT9999.TXT</code> (author/work source edition lines only,
+            used to verify pre-1931 public-domain publication years).
+          </span>
+        </li>
+
+        <li>
+          <strong>Preview locally (optional)</strong> using the inspector below
+          (<em>Load local JSON</em>) to verify counts and confirm zero text before pushing.
+        </li>
+
+        <li>
+          <strong>Commit and push</strong> <code>data/phi-cd-metadata.json</code> so your
+          dev machine can <code>git pull</code> it directly:
+          <div class="code-block">
+            <pre><code id="cmd-push">git add data/phi-cd-metadata.json
+git commit -m "Add PHI CD text-free metadata audit report"
+git push</code></pre>
+            <button type="button" class="copy-btn" data-copy="cmd-push">Copy</button>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <h2>Report Inspector</h2>
+    <section class="panel">
+      <div class="btn-row" style="margin-top: 0; justify-content: space-between">
+        <div>
+          Status:
+          <span id="report-status" class="pill">Checking data/phi-cd-metadata.json&hellip;</span>
+        </div>
+        <label style="font-size: 0.86rem">
+          Load local JSON:
+          <input id="file-input" type="file" accept=".json,application/json" />
+        </label>
+      </div>
+
+      <div id="report-view" hidden>
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <details id="errors-box" hidden style="margin: 10px 0">
+          <summary id="errors-summary"></summary>
+          <ul id="errors-list" class="compact mono"></ul>
+        </details>
+
+        <div class="toolbar">
+          <input
+            id="filter-q"
+            type="search"
+            placeholder="Filter by PHI ID, author, title, or flag (e.g. 0474, Varro, greek, dots)…"
+          />
+          <select id="sort-by" aria-label="Sort works by">
+            <option value="words-desc">Words (high &rarr; low)</option>
+            <option value="id-asc">PHI ID (asc)</option>
+            <option value="greek-desc">Greek chars (high &rarr; low)</option>
+            <option value="lines-desc">Lines (high &rarr; low)</option>
+          </select>
+          <span id="table-count" class="muted" style="font-size: 0.84rem"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PHI ID</th>
+                <th>Author</th>
+                <th>Work</th>
+                <th class="num">Words</th>
+                <th class="num">Lines</th>
+                <th class="num">Greek</th>
+                <th>Levels (.IDT)</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+            <tbody id="works-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <h2>What the Audit Measures &amp; Why</h2>
+    <section class="panel">
+      <details open>
+        <summary>Schema &amp; Morcus Parity Checks</summary>
+        <ul class="compact">
+          <li>
+            <strong>File inventory &amp; <code>AUTHTAB.DIR</code></strong>: confirms disc
+            version (PHI 5.3 vs. earlier) and exact 8 KiB file sizes.
+          </li>
+          <li>
+            <strong><code>.IDT</code> headers (<code>anum</code>, <code>anam</code>,
+            <code>wnum</code>, <code>wnam</code>, <code>desc</code>)</strong>: provides the
+            authoritative citation hierarchy labels (<code>0..4</code> = <code>z..v</code>)
+            needed to replace hardcoded <code>["Book", "Chapter", "Section"]</code> in
+            <code>process_phi_json.ts</code>.
+          </li>
+          <li>
+            <strong>Exact per-work <code>wordCount</code> &amp; <code>lineCount</code></strong>:
+            replaces 8 KiB block-size estimates for ~520 works and catches silent
+            partial-coverage gaps across Morcus&rsquo;s existing works.
+          </li>
+          <li>
+            <strong><code>idProfile</code></strong>: flags works that hit current
+            <code>process_phi_json.ts</code> assertions (dots inside IDs, non-contiguous
+            parent IDs, non-numeric tags beyond <code>"t"</code>).
+          </li>
+          <li>
+            <strong><code>betaCodeCounts</code> &amp; <code>pybycus</code> diagnostics</strong>:
+            counts escapes silently stripped by <code>pybycus/beta.py</code>
+            (<code>{</code>, <code>}</code>, <code>%</code>, <code>#</code>,
+            <code>&lt;</code>, <code>&gt;</code>, <code>@</code>), flags multi-line Greek
+            runs (<code>multilineGreekOpenCount</code>) where <code>beta.py</code> resets to
+            Latin on line breaks, and logs unknown descriptors or <code>0x0e</code> ID
+            opcodes without crashing.
+          </li>
+        </ul>
+      </details>
+    </section>
+
+    <script>
+      (function () {
+        const statusEl = document.getElementById("report-status");
+        const reportView = document.getElementById("report-view");
+        const kpiGrid = document.getElementById("kpi-grid");
+        const errorsBox = document.getElementById("errors-box");
+        const errorsSummary = document.getElementById("errors-summary");
+        const errorsList = document.getElementById("errors-list");
+        const filterQ = document.getElementById("filter-q");
+        const sortBy = document.getElementById("sort-by");
+        const tableCount = document.getElementById("table-count");
+        const worksTbody = document.getElementById("works-tbody");
+        const fileInput = document.getElementById("file-input");
+
+        let allRows = [];
+
+        // Copy buttons
+        document.querySelectorAll(".copy-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const target = document.getElementById(btn.dataset.copy);
+            if (!target) return;
+            try {
+              await navigator.clipboard.writeText(target.textContent);
+              const prev = btn.textContent;
+              btn.textContent = "Copied";
+              setTimeout(() => (btn.textContent = prev), 1400);
+            } catch {
+              btn.textContent = "Failed";
+            }
+          });
+        });
+
+        function fmtNum(n) {
+          return Number(n || 0).toLocaleString();
+        }
+
+        function setStatus(text, kind) {
+          statusEl.textContent = text;
+          statusEl.className = "pill" + (kind ? " pill-" + kind : "");
+        }
+
+        function flattenReport(data) {
+          const rows = [];
+          const authors = data.authors || {};
+          for (const [stem, entry] of Object.entries(authors)) {
+            const idt = entry.idt || {};
+            const idtWorks = idt.works || {};
+            const txtWorks = (entry.txtStats && entry.txtStats.works) || {};
+            const keys = new Set([
+              ...Object.keys(txtWorks),
+              ...Object.keys(idtWorks).map((w) => `${idt.anum || stem.slice(3)}.${w}`),
+            ]);
+
+            for (const key of keys) {
+              const tw = txtWorks[key] || {};
+              const wnum = tw.workCode || key.split(".")[1] || "";
+              const iw = idtWorks[wnum] || {};
+              const desc = iw.desc || {};
+              const levels = Object.keys(desc)
+                .map(Number)
+                .sort((a, b) => b - a)
+                .map((k) => desc[k])
+                .join(" / ");
+
+              const flags = [];
+              const idp = tw.idProfile || {};
+              if (idp.hasDotsInId) flags.push("dots-in-id");
+              if (idp.nonContiguousDuplicateParentIds > 0) {
+                flags.push(`non-contig:${idp.nonContiguousDuplicateParentIds}`);
+              }
+              if (tw.multilineGreekOpenCount > 0) {
+                flags.push(`ml-greek:${tw.multilineGreekOpenCount}`);
+              }
+              if (tw.nonLatinGreekLineCount > 0) {
+                flags.push(`non-letter:${tw.nonLatinGreekLineCount}`);
+              }
+              if (tw.greekCharCount > 0) flags.push("greek");
+
+              rows.push({
+                id: key,
+                stem,
+                author: idt.anam || tw.authorAbbr || stem,
+                title: iw.wnam || tw.workAbbr || "(untitled)",
+                words: tw.wordCount || 0,
+                lines: tw.lineCount || 0,
+                greek: tw.greekCharCount || 0,
+                levels: levels || Object.keys(idp.populatedLevelDistinctCounts || {}).join(","),
+                flags,
+                searchBlob: `${key} ${stem} ${idt.anam || ""} ${iw.wnam || ""} ${levels} ${flags.join(" ")}`.toLowerCase(),
+              });
+            }
+          }
+          return rows;
+        }
+
+        function addKpi(label, value) {
+          const div = document.createElement("div");
+          div.className = "kpi";
+          const l = document.createElement("div");
+          l.className = "kpi-label";
+          l.textContent = label;
+          const v = document.createElement("div");
+          v.className = "kpi-val";
+          v.textContent = value;
+          div.append(l, v);
+          kpiGrid.appendChild(div);
+        }
+
+        function renderTable() {
+          const q = filterQ.value.trim().toLowerCase();
+          const mode = sortBy.value;
+          const filtered = q ? allRows.filter((r) => r.searchBlob.includes(q)) : allRows.slice();
+
+          filtered.sort((a, b) => {
+            if (mode === "words-desc") return b.words - a.words || a.id.localeCompare(b.id);
+            if (mode === "greek-desc") return b.greek - a.greek || b.words - a.words;
+            if (mode === "lines-desc") return b.lines - a.lines || a.id.localeCompare(b.id);
+            return a.id.localeCompare(b.id);
+          });
+
+          const limit = 250;
+          const shown = filtered.slice(0, limit);
+          tableCount.textContent =
+            filtered.length > limit
+              ? `Showing ${limit} of ${fmtNum(filtered.length)} works`
+              : `${fmtNum(filtered.length)} works`;
+
+          worksTbody.textContent = "";
+          const frag = document.createDocumentFragment();
+          for (const r of shown) {
+            const tr = document.createElement("tr");
+
+            const tdId = document.createElement("td");
+            tdId.className = "mono";
+            tdId.textContent = r.id;
+
+            const tdAuthor = document.createElement("td");
+            tdAuthor.textContent = r.author;
+
+            const tdTitle = document.createElement("td");
+            tdTitle.textContent = r.title;
+
+            const tdWords = document.createElement("td");
+            tdWords.className = "num";
+            tdWords.textContent = fmtNum(r.words);
+
+            const tdLines = document.createElement("td");
+            tdLines.className = "num";
+            tdLines.textContent = fmtNum(r.lines);
+
+            const tdGreek = document.createElement("td");
+            tdGreek.className = "num";
+            tdGreek.textContent = r.greek ? fmtNum(r.greek) : "—";
+
+            const tdLevels = document.createElement("td");
+            tdLevels.className = "mono muted";
+            tdLevels.textContent = r.levels || "—";
+
+            const tdFlags = document.createElement("td");
+            for (const f of r.flags) {
+              const span = document.createElement("span");
+              span.className = f === "greek" ? "flag flag-info" : "flag";
+              span.textContent = f;
+              tdFlags.appendChild(span);
+            }
+
+            tr.append(tdId, tdAuthor, tdTitle, tdWords, tdLines, tdGreek, tdLevels, tdFlags);
+            frag.appendChild(tr);
+          }
+          worksTbody.appendChild(frag);
+        }
+
+        function loadReport(data, sourceLabel) {
+          allRows = flattenReport(data);
+          const totalWords = allRows.reduce((s, r) => s + r.words, 0);
+          const totalLines = allRows.reduce((s, r) => s + r.lines, 0);
+          const errors = Array.isArray(data.errors) ? data.errors : [];
+
+          kpiGrid.textContent = "";
+          addKpi("Files", fmtNum(data.fileCount));
+          addKpi("Author Files", fmtNum(Object.keys(data.authors || {}).length));
+          addKpi("Works", fmtNum(allRows.length));
+          addKpi("Total Words", fmtNum(totalWords));
+          addKpi("Total Lines", fmtNum(totalLines));
+          addKpi("Parser Errors", fmtNum(errors.length));
+
+          if (errors.length > 0) {
+            errorsBox.hidden = false;
+            errorsSummary.textContent = `${errors.length} parser error(s) — click to inspect`;
+            errorsList.textContent = "";
+            for (const e of errors) {
+              const li = document.createElement("li");
+              li.textContent = `${e.file}: ${e.error}`;
+              errorsList.appendChild(li);
+            }
+          } else {
+            errorsBox.hidden = true;
+          }
+
+          reportView.hidden = false;
+          setStatus(`Loaded ${sourceLabel}`, "ok");
+          renderTable();
+        }
+
+        filterQ.addEventListener("input", renderTable);
+        sortBy.addEventListener("change", renderTable);
+
+        fileInput.addEventListener("change", async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            loadReport(JSON.parse(text), file.name);
+          } catch (err) {
+            setStatus(`Invalid JSON: ${err.message}`, "err");
+          }
+        });
+
+        fetch("../../data/phi-cd-metadata.json")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data) {
+              loadReport(data, "data/phi-cd-metadata.json");
+            } else {
+              setStatus("No committed report yet — run script or load local JSON", "warn");
+            }
+          })
+          .catch(() => {
+            setStatus("No committed report yet — run script or load local JSON", "warn");
+          });
+      })();
+    </script>
+  </body>
+</html>

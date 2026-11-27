@@ -9,6 +9,7 @@ Live site: **https://nkprasad12.github.io/morcus-labs/**
 - `tools/<slug>/index.html` — One-off utilities and experimental search/lookup tools built on exported Morcus data (each completely independent).
 - `repros/<slug>/index.html` — Isolated, minimal HTML/CSS/JS demo pages for reproducing and narrowing down browser/mobile UI bugs on real devices.
 - `data/` — Lightweight static data exports (e.g., `latin-headwords.tsv` exported from Morcus dictionary SQLite DBs).
+- `scripts/` — Standalone local helper scripts that produce static `data/` exports (not listed on the GitHub Pages landing page).
 - `_templates/` — Starter HTML templates (including a mobile repro template with an on-screen viewport & console HUD).
 - `index.html` — Auto-discovers all `tools/*/index.html` and `repros/*/index.html` via the GitHub Trees API.
 
